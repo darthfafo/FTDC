@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brasa y Marea</title>
+<meta name="claude:search" content="Juego de cartas coleccionables en español para un jugador contra la computadora. Se elige entre dos mazos, Brasa (fuego) y Marea (mar), y se juega en tres carriles con criaturas que evolucionan, hechizos y trampas boca abajo. Tablero ilustrado en rojo y verde azulado. También: TCG, duelo de cartas, card game.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@900&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>/*ESTILO*/</style>
+</head>
+<body>
+<main id="portada"></main>
+<main id="juego" hidden>
+  <div class="barra" id="barraRival"></div>
+  <div class="lado" id="rival"></div>
+  <div class="lado" id="mio"></div>
+  <div class="barra" id="barraMia"></div>
+  <div id="franja"><div id="info" aria-live="polite"></div><div class="acc" id="acc"></div></div>
+  <div id="mano"></div>
+</main>
+<div id="aviso" hidden></div>
+<div id="fin" hidden></div>
+<dialog id="menu" aria-label="Menú">
+  <header><h2>Brasa y Marea</h2><button class="btn sec" id="nueva" data-a="portada">Salir al inicio</button><button class="btn" id="cerrar" data-a="cerrar">Volver</button></header>
+  <section><h3>Cómo se juega</h3>
+    <ul>
+      <li><b>Ganás</b> si dejás al rival sin vida. Los dos empiezan con 20.</li>
+      <li><b>Cada turno</b> robás una carta y tu energía sube 1, hasta 8. La energía se recarga entera.</li>
+      <li><b>Cada carril</b> tiene lugar para una criatura y una trampa tuyas. Si jugás una criatura sobre otra, la anterior se descarta.</li>
+      <li><b>Para atacar</b>, la criatura tiene que haber entrado en un turno anterior. Pega derecho: a la criatura de enfrente, que le devuelve el golpe, o al rival si no hay nadie.</li>
+      <li><b>Las criaturas evolucionan solas</b> cuando cumplen su condición, y recuperan toda su vida.</li>
+      <li><b>Las trampas</b> van boca abajo y se activan solas en el turno del rival.</li>
+      <li><b>Si te quedás sin mazo</b>, cada robo te hace daño: 1, después 2, después 3.</li>
+    </ul>
+    <p><b>Veloz:</b> ataca el turno en que entra. <b>Arrollar:</b> el daño que sobra al destruir pasa al rival. <b>Coraza 1:</b> recibe 1 menos de cada golpe.</p>
+  </section>
+  <section id="secRegistro"><h3>Lo que pasó</h3><ol id="registro"></ol></section>
+  <section><h3>Cartas</h3><div id="cartas"></div></section>
+</dialog>
+<script>/*CODIGO*/</script>
+</body>
+</html>

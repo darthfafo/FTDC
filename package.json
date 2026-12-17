@@ -1,0 +1,11 @@
+{
+  "name": "brasa-y-marea",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "simular": "node herramientas/simular.ts",
+    "build": "node herramientas/build.ts"
+  }
+}

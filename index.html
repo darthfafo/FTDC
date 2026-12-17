@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brasa y Marea</title>
+<meta name="claude:search" content="Juego de cartas coleccionables en español para un jugador contra la computadora. Se elige entre dos mazos, Brasa (fuego) y Marea (mar), y se juega en tres carriles con criaturas que evolucionan, hechizos y trampas boca abajo. Tablero ilustrado en rojo y verde azulado. También: TCG, duelo de cartas, card game.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@900&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light;--brasa:#b5371c;--brasa2:#7f200f;--marea:#0d6a75;--marea2:#07434e;--papel:#fff6e4;--tinta:#231015;--oro:#ffcb52;--carta:#fff6e4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--marea2);color:var(--papel);font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible,summary:focus-visible,label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Alegreya,Georgia,serif;font-weight:900;line-height:1.05}
+svg{display:block}
+[hidden]{display:none!important}
+.btn{text-align:center;background:var(--oro);color:var(--tinta);font-weight:800;min-height:44px;padding:8px 16px;border-radius:10px;box-shadow:0 3px 0 #a4701b;white-space:nowrap}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a4701b}
+.btn:disabled{background:#0003;color:#fff9;box-shadow:none;cursor:default}
+.btn.sec{background:#0004;color:var(--papel);box-shadow:none}
+.brasa{--f:var(--brasa);--f2:var(--brasa2)}.marea{--f:var(--marea);--f2:var(--marea2)}
+
+/* Portada */
+#portada{min-height:100%;display:grid;grid-template-rows:1fr auto}
+#portada .mitades{display:grid;grid-template-columns:1fr 1fr}
+#portada .mitad{background:var(--f);display:grid;grid-template-rows:1fr auto;justify-items:center;text-align:center;padding:96px 16px 24px;gap:12px;overflow:hidden;position:relative}
+#portada .mitad::before{content:"";position:absolute;left:50%;top:44%;width:min(88%,460px);aspect-ratio:1;border-radius:50%;background:var(--f2);transform:translate(-50%,-50%)}
+#portada .mitad>*{position:relative}
+#portada .mitad svg{width:min(100%,400px);align-self:center;transition:transform .2s}
+#portada .mitad:hover svg{transform:scale(1.04)}
+#portada .mitad h2{font-size:clamp(28px,5vw,44px)}
+#portada .mitad p{max-width:32ch;min-height:2.8em;margin:6px auto 10px;text-wrap:balance}
+#portada .btn{display:inline-block;padding:11px 18px}
+#portada h1{position:absolute;z-index:2;left:0;right:0;top:24px;text-align:center;font-size:clamp(36px,7vw,60px);pointer-events:none}
+#portada .pie{background:var(--tinta);padding:16px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:center;align-items:center}
+.nivel{display:flex;gap:6px;align-items:center}
+.nivel label{min-height:44px;padding:0 14px;border-radius:10px;background:#ffffff1c;display:flex;align-items:center;cursor:pointer}
+.nivel label:has(:checked){background:var(--papel);color:var(--tinta);font-weight:800}
+.nivel input{position:absolute;opacity:0;width:1px}
+
+/* Partida */
+#juego{height:100%;min-height:640px;display:grid;grid-template-rows:auto minmax(150px,1fr) minmax(150px,1fr) auto auto auto}
+#juego>*{padding-inline:max(12px,calc(50vw - 460px))}
+.barra{background:var(--f2);display:flex;align-items:center;gap:8px 16px;padding-block:6px;min-height:54px}
+.vida{display:flex;align-items:center;gap:8px;border-radius:10px;padding:2px 10px 2px 4px;min-height:44px}
+.vida b{font:900 32px/1 Alegreya,Georgia,serif;min-width:1.2em;text-align:center}
+.vida span{line-height:1.1;font-weight:700}
+.vida.blanco{background:var(--oro);color:var(--tinta)}
+.energia{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.energia i{width:13px;height:13px;border-radius:50%;background:#0005}
+.energia i.hay{background:var(--oro)}.energia i.gastada{background:#fff5}
+.datos{margin-left:auto;display:flex;gap:0 14px;font-size:15px;white-space:nowrap}
+.lado{background:var(--f);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-block:10px}
+.carril{display:grid;gap:6px;min-height:0}
+#rival .carril{grid-template-rows:30px minmax(0,1fr)}
+#mio .carril{grid-template-rows:minmax(0,1fr) 30px}
+.hueco{position:relative;border-radius:10px;background:#0000002b;display:grid;place-items:center;width:100%;height:100%;min-height:0;font-weight:700;font-size:14px;color:#fffc;text-align:center}
+.hueco.vacio:not(.blanco){cursor:default}
+.blanco{box-shadow:0 0 0 3px var(--oro)}
+.hueco.vacio.blanco{background:#ffcb5238;color:#fff}
+.criatura{background:var(--carta);color:var(--tinta);grid-template-rows:minmax(0,1fr) auto;place-items:stretch;overflow:hidden;box-shadow:0 4px 0 #0004}
+.criatura svg{width:100%;height:100%;position:absolute;inset:0}
+.criatura .dib{position:relative;overflow:hidden}
+.criatura.lista{box-shadow:0 0 0 3px #fff,0 5px 0 #0006}
+.criatura.elegida,.naipe.elegida{box-shadow:0 0 0 4px var(--oro),0 6px 0 #0006}
+.criatura.blanco{box-shadow:0 0 0 4px var(--oro)}
+.criatura.agotada .dib{filter:saturate(.45) brightness(.82)}
+.criatura .pie{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px;padding:2px 3px}
+.criatura .nom{font-weight:800;font-size:15px;line-height:1.05;padding:2px 0}
+.num,.costo,.vida b,.flota{font-variant-numeric:lining-nums!important}
+.num{font:900 20px/28px Alegreya,Georgia,serif;width:28px;height:28px;text-align:center;border-radius:7px;color:#fff;flex:none}
+.num.atq{background:#8f2413}.num.vid{background:#1c6b46;border-radius:50%}
+.num.sube{background:#d9560f}.num.baja{background:#57494d}.num.herida{background:#b3122c}
+.cinta{position:absolute;left:6px;top:6px;background:var(--tinta);color:#fff;border-radius:6px;font-size:13px;font-weight:700;padding:1px 7px;z-index:1}
+.trampa{background:var(--tinta);color:var(--papel);display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 2px 0 #0004;overflow:hidden;white-space:nowrap}
+#franja{background:var(--tinta);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding-block:8px;min-height:88px}
+#info{line-height:1.25;font-size:15.5px}#info b{font-weight:800;font-size:17px;color:var(--oro)}
+#franja .acc{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#mano{background:var(--f2);display:flex;gap:8px;overflow-x:auto;padding-block:12px 14px;min-height:152px;scrollbar-width:thin}
+.naipe{flex:0 0 104px;height:126px;background:var(--carta);color:var(--tinta);border-radius:10px;display:grid;grid-template-rows:58px 1fr auto;overflow:hidden;position:relative;box-shadow:0 4px 0 #0005;transition:transform .12s}
+.naipe:first-child{margin-left:auto}.naipe:last-child{margin-right:auto}
+.naipe:hover,.naipe.elegida{transform:translateY(-5px)}
+.naipe svg{width:100%;height:58px}
+.naipe .nom{font-weight:800;font-size:15px;line-height:1.05;padding:5px 6px 0}
+.naipe .pie{display:flex;justify-content:space-between;align-items:center;padding:0 4px 4px;font-size:13px;min-height:30px}
+.naipe .tipo{padding-left:3px;font-weight:700}
+.costo{position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:var(--oro);color:var(--tinta);font:900 18px/26px Alegreya,Georgia,serif;text-align:center}
+.naipe.cara{background:#d9cdbf}.naipe.cara svg{filter:saturate(.35)}.naipe.cara .costo{background:#a99c93}
+.naipe .num{font-size:17px;width:24px;height:24px;line-height:24px}
+
+/* Avisos */
+.flota{position:fixed;z-index:20;font:900 38px/1 Alegreya,Georgia,serif;color:#fff;-webkit-text-stroke:6px var(--tinta);paint-order:stroke fill;pointer-events:none;transform:translate(-50%,-50%)}
+#aviso{position:fixed;inset:0;z-index:15;display:grid;place-items:center;pointer-events:none;padding:16px}
+#aviso>div{background:var(--tinta);border-radius:16px;overflow:hidden;width:min(300px,100%);text-align:center;box-shadow:0 0 0 4px var(--oro),0 18px 40px #0008}
+#aviso svg{width:100%}#aviso h2{font-size:28px;padding:12px 14px 4px}#aviso p{padding:0 14px 14px}
+#aviso .corto{width:auto}#aviso .corto h2{padding:14px 26px}
+#fin{position:fixed;inset:0;z-index:30;display:grid;align-content:center;justify-items:center;gap:14px;text-align:center;background:var(--f2);padding:24px 16px}
+#fin svg{width:min(80vw,420px)}#fin h2{font-size:clamp(40px,9vw,68px)}#fin div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+dialog{border:0;border-radius:16px;background:var(--papel);color:var(--tinta);width:min(780px,calc(100vw - 24px));max-height:min(86vh,820px);padding:0}
+dialog::backdrop{background:#0009}
+dialog header{position:sticky;top:0;background:var(--tinta);color:var(--papel);display:flex;gap:8px;align-items:center;padding:10px 14px;z-index:2}
+dialog header h2{margin-right:auto;font-size:clamp(19px,5vw,26px)}dialog header .btn{flex:none;padding-inline:12px}
+dialog section{padding:16px 18px}dialog h3{font:900 23px/1.1 Alegreya,Georgia,serif;margin-bottom:8px}
+dialog li{margin-bottom:5px}dialog ol,dialog ul{padding-left:22px;margin:0 0 12px}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:20px}
+.galeria article{background:#f2e3c8;border-radius:10px;overflow:hidden;position:relative;font-size:15px;line-height:1.25}
+.galeria svg{width:100%;height:auto;aspect-ratio:3/2}.galeria p{padding:8px 10px 10px}.galeria b{font-size:17px}
+@media(max-width:560px){
+  .btn{padding:8px 12px}.barra{gap:6px 10px}.vida b{font-size:27px}.vida span{font-size:14px}.energia i{width:10px;height:10px}.datos{font-size:14px;line-height:1.15;flex-direction:column;text-align:right}.energia{flex-wrap:nowrap;gap:2px}
+  .lado{gap:8px}.criatura .nom{font-size:14px;grid-column:1/-1;order:-1}.criatura .vid{grid-column:3}.num{width:24px;height:24px;font-size:17px;line-height:24px}.criatura .pie{gap:0 2px}
+  #franja{min-height:112px}#franja .acc{flex-direction:column}#info{font-size:15px}.trampa{font-size:13px}
+  #portada .mitades{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+  #portada .mitad{grid-template:1fr/1fr 1fr;align-items:center;padding:24px 16px}
+  #portada .mitad.brasa{padding-top:92px}
+  #portada .mitad::before{left:25%;top:50%;width:52%}#portada .brasa::before{top:calc(50% + 34px)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="portada"></main>
+<main id="juego" hidden>
+  <div class="barra" id="barraRival"></div>
+  <div class="lado" id="rival"></div>
+  <div class="lado" id="mio"></div>
+  <div class="barra" id="barraMia"></div>
+  <div id="franja"><div id="info" aria-live="polite"></div><div class="acc" id="acc"></div></div>
+  <div id="mano"></div>
+</main>
+<div id="aviso" hidden></div>
+<div id="fin" hidden></div>
+<dialog id="menu" aria-label="Menú">
+  <header><h2>Brasa y Marea</h2><button class="btn sec" id="nueva" data-a="portada">Salir al inicio</button><button class="btn" id="cerrar" data-a="cerrar">Volver</button></header>
+  <section><h3>Cómo se juega</h3>
+    <ul>
+      <li><b>Ganás</b> si dejás al rival sin vida. Los dos empiezan con 20.</li>
+      <li><b>Cada turno</b> robás una carta y tu energía sube 1, hasta 8. La energía se recarga entera.</li>
+      <li><b>Cada carril</b> tiene lugar para una criatura y una trampa tuyas. Si jugás una criatura sobre otra, la anterior se descarta.</li>
+      <li><b>Para atacar</b>, la criatura tiene que haber entrado en un turno anterior. Pega derecho: a la criatura de enfrente, que le devuelve el golpe, o al rival si no hay nadie.</li>
+      <li><b>Las criaturas evolucionan solas</b> cuando cumplen su condición, y recuperan toda su vida.</li>
+      <li><b>Las trampas</b> van boca abajo y se activan solas en el turno del rival.</li>
+      <li><b>Si te quedás sin mazo</b>, cada robo te hace daño: 1, después 2, después 3.</li>
+    </ul>
+    <p><b>Veloz:</b> ataca el turno en que entra. <b>Arrollar:</b> el daño que sobra al destruir pasa al rival. <b>Coraza 1:</b> recibe 1 menos de cada golpe.</p>
+  </section>
+  <section id="secRegistro"><h3>Lo que pasó</h3><ol id="registro"></ol></section>
+  <section><h3>Cartas</h3><div id="cartas"></div></section>
+</dialog>
+<script>"use strict";{// Las cartas son datos. Para agregar una, sumala a CARTAS y a MAZOS:
+// el motor, la IA y el texto de la carta salen de estos campos.
+                                                               
+                                                                              
+const lista          = [
+  // Brasa: agresiva, gana tempo destruyendo.
+  { id: 'chispa', nombre: 'Chispa', faccion: 'brasa', tipo: 'criatura', costo: 1, ataque: 1, vida: 1, veloz: true, evoluciona: { condicion: 'golpea', n: 1, a: 'llamarada' } },
+  { id: 'llamarada', nombre: 'Llamarada', faccion: 'brasa', tipo: 'criatura', costo: 1, ataque: 3, vida: 2, veloz: true, esEvolucion: true },
+  { id: 'zorro', nombre: 'Zorro de ceniza', faccion: 'brasa', tipo: 'criatura', costo: 2, ataque: 3, vida: 2, evoluciona: { condicion: 'derrota', n: 1, a: 'zorro2' } },
+  { id: 'zorro2', nombre: 'Zorro incandescente', faccion: 'brasa', tipo: 'criatura', costo: 2, ataque: 4, vida: 4, esEvolucion: true },
+  { id: 'salamandra', nombre: 'Salamandra', faccion: 'brasa', tipo: 'criatura', costo: 3, ataque: 3, vida: 3, evoluciona: { condicion: 'sobrevive', n: 1, a: 'salamandra2' } },
+  { id: 'salamandra2', nombre: 'Salamandra ígnea', faccion: 'brasa', tipo: 'criatura', costo: 3, ataque: 4, vida: 4, esEvolucion: true, alEvolucionar: [{ e: 'danoRival', n: 1 }] },
+  { id: 'herrero', nombre: 'Herrero de lava', faccion: 'brasa', tipo: 'criatura', costo: 3, ataque: 2, vida: 4, alEntrar: [{ e: 'potenciarOtras', ataque: 1 }] },
+  { id: 'toro', nombre: 'Toro de brasa', faccion: 'brasa', tipo: 'criatura', costo: 4, ataque: 4, vida: 3, arrollar: true, evoluciona: { condicion: 'derrota', n: 1, a: 'toro2' } },
+  { id: 'toro2', nombre: 'Toro volcánico', faccion: 'brasa', tipo: 'criatura', costo: 4, ataque: 6, vida: 5, arrollar: true, esEvolucion: true },
+  { id: 'dragon', nombre: 'Dragón de escoria', faccion: 'brasa', tipo: 'criatura', costo: 6, ataque: 5, vida: 5, alEntrar: [{ e: 'dano', n: 3 }] },
+  { id: 'flecha', nombre: 'Flecha de fuego', faccion: 'brasa', tipo: 'hechizo', costo: 2, objetivo: 'enemigo', efectos: [{ e: 'dano', n: 3, nJugador: 2 }] },
+  { id: 'furia', nombre: 'Furia', faccion: 'brasa', tipo: 'hechizo', costo: 1, objetivo: 'criaturaPropia', efectos: [{ e: 'potenciar', ataque: 2, veloz: true }] },
+  { id: 'suelo', nombre: 'Suelo ardiente', faccion: 'brasa', tipo: 'trampa', costo: 1, disparo: 'entra', efectos: [{ e: 'dano', n: 2 }] },
+  { id: 'contragolpe', nombre: 'Contragolpe', faccion: 'brasa', tipo: 'trampa', costo: 2, disparo: 'ataca', efectos: [{ e: 'dano', n: 4 }] },
+  // Marea: resiste, roba cartas y crece hasta ser imparable.
+  { id: 'medusa', nombre: 'Medusa', faccion: 'marea', tipo: 'criatura', costo: 1, ataque: 1, vida: 2, evoluciona: { condicion: 'sobrevive', n: 1, a: 'medusa2' } },
+  { id: 'medusa2', nombre: 'Medusa lunar', faccion: 'marea', tipo: 'criatura', costo: 1, ataque: 2, vida: 4, esEvolucion: true },
+  { id: 'cangrejo', nombre: 'Cangrejo centinela', faccion: 'marea', tipo: 'criatura', costo: 2, ataque: 1, vida: 3, coraza: 1, evoluciona: { condicion: 'combate', n: 1, a: 'cangrejo2' } },
+  { id: 'cangrejo2', nombre: 'Cangrejo coloso', faccion: 'marea', tipo: 'criatura', costo: 2, ataque: 3, vida: 5, coraza: 1, esEvolucion: true },
+  { id: 'sirena', nombre: 'Sirena', faccion: 'marea', tipo: 'criatura', costo: 3, ataque: 2, vida: 4, alEntrar: [{ e: 'robar', n: 1 }] },
+  { id: 'tiburon', nombre: 'Tiburón', faccion: 'marea', tipo: 'criatura', costo: 4, ataque: 4, vida: 4, evoluciona: { condicion: 'derrota', n: 1, a: 'tiburon2' } },
+  { id: 'tiburon2', nombre: 'Megalodón', faccion: 'marea', tipo: 'criatura', costo: 4, ataque: 6, vida: 6, arrollar: true, esEvolucion: true },
+  { id: 'tortuga', nombre: 'Tortuga antigua', faccion: 'marea', tipo: 'criatura', costo: 5, ataque: 2, vida: 7, evoluciona: { condicion: 'sobrevive', n: 2, a: 'tortuga2' } },
+  { id: 'tortuga2', nombre: 'Tortuga isla', faccion: 'marea', tipo: 'criatura', costo: 5, ataque: 5, vida: 9, esEvolucion: true, alEvolucionar: [{ e: 'curar', n: 3 }] },
+  { id: 'kraken', nombre: 'Kraken', faccion: 'marea', tipo: 'criatura', costo: 7, ataque: 6, vida: 7, alEntrar: [{ e: 'rebotar' }] },
+  { id: 'ola', nombre: 'Ola', faccion: 'marea', tipo: 'hechizo', costo: 2, objetivo: 'criaturaEnemiga', efectos: [{ e: 'rebotar' }] },
+  { id: 'bajamar', nombre: 'Bajamar', faccion: 'marea', tipo: 'hechizo', costo: 2, efectos: [{ e: 'curar', n: 4 }, { e: 'robar', n: 1 }] },
+  { id: 'remolino', nombre: 'Remolino', faccion: 'marea', tipo: 'trampa', costo: 2, disparo: 'ataca', efectos: [{ e: 'rebotar' }] },
+  { id: 'algas', nombre: 'Red de algas', faccion: 'marea', tipo: 'trampa', costo: 1, disparo: 'entra', efectos: [{ e: 'debilitar', n: 1 }, { e: 'dormir' }] },
+];
+const CARTAS                        = Object.fromEntries(lista.map((c) => [c.id, c]));
+const dos = (ids          ) => ids.flatMap((i) => [i, i]);
+const MAZOS                            = {
+  brasa: dos(['chispa', 'zorro', 'salamandra', 'herrero', 'toro', 'dragon', 'flecha', 'furia', 'suelo', 'contragolpe']),
+  marea: dos(['medusa', 'cangrejo', 'sirena', 'tiburon', 'tortuga', 'kraken', 'ola', 'bajamar', 'remolino', 'algas']),
+};
+const plural = (n        , s        , p        ) => `${n} ${n === 1 ? s : p}`;
+// `obj` es cómo se nombra al objetivo según de dónde viene el efecto.
+function textoEfecto(x        , obj        )         {
+  switch (x.e) {
+    case 'dano': return `${x.n} de daño a ${obj}${x.nJugador ? `, o ${x.nJugador} al rival` : ''}`;
+    case 'danoRival': return `${x.n} de daño al rival`;
+    case 'rebotar': return `${obj} vuelve a la mano`;
+    case 'potenciar': return `${obj} gana +${x.ataque} de ataque${x.veloz ? ' y Veloz' : ''} este turno`;
+    case 'potenciarOtras': return `tus otras criaturas ganan +${x.ataque} de ataque`;
+    case 'debilitar': return `${obj} pierde ${x.n} de ataque`;
+    case 'dormir': return 'no ataca en su próximo turno';
+    case 'curar': return `recuperás ${x.n} de vida`;
+    case 'robar': return `robás ${plural(x.n, 'carta', 'cartas')}`;
+  }
+}
+const mayuscula = (s        ) => s.charAt(0).toUpperCase() + s.slice(1);
+function textoDe(c       )         {
+  const t           = [];
+  const claves = [c.veloz && 'Veloz', c.arrollar && 'Arrollar', c.coraza && `Coraza ${c.coraza}`].filter(Boolean);
+  if (claves.length) t.push(claves.join(', ') + '.');
+  if (c.alEntrar) t.push(`Al entrar: ${c.alEntrar.map((x) => textoEfecto(x, 'la criatura de enfrente')).join(' y ')}.`);
+  if (c.alEvolucionar) t.push(`Al evolucionar: ${c.alEvolucionar.map((x) => textoEfecto(x, 'la criatura de enfrente')).join(' y ')}.`);
+  if (c.tipo === 'hechizo') {
+    const obj = c.objetivo === 'criaturaPropia' ? 'una criatura tuya' : 'una criatura enemiga';
+    t.push(mayuscula(c.efectos .map((x) => textoEfecto(x, obj)).join(' y ')) + '.');
+  }
+  if (c.tipo === 'trampa') {
+    const cuando = c.disparo === 'entra' ? 'Cuando entra una criatura enemiga en este carril' : 'Cuando una criatura enemiga ataca por este carril';
+    t.push(`${cuando}: ${c.efectos .map((x) => textoEfecto(x, 'esa criatura')).join(' y ')}.`);
+  }
+  if (c.evoluciona) {
+    const { condicion, n, a } = c.evoluciona;
+    const cond = {
+      sobrevive: `sobrevive ${plural(n, 'turno', 'turnos')}`,
+      derrota: 'destruye una criatura en combate',
+      golpea: 'daña al rival',
+      combate: 'sobrevive a un combate',
+    }[condicion];
+    const f = CARTAS[a];
+    const suma = f.arrollar && !c.arrollar ? ', Arrollar' : '';
+    const al = f.alEvolucionar ? `, y entonces ${f.alEvolucionar.map((x) => textoEfecto(x, 'la criatura de enfrente')).join(' y ').replace(/^(\d)/, 'hace $1')}` : '';
+    t.push(`Si ${cond}, evoluciona a ${f.nombre} (${f.ataque}/${f.vida}${suma})${al}.`);
+  }
+  return t.join(' ');
+}
+// Motor de reglas: no sabe nada de la pantalla ni de la IA.
+// El estado es JSON puro y el azar sale de una semilla, así que una partida
+// se puede guardar, repetir o validar en un servidor.
+                        
+                                                      // carril -1: el jugador
+const VIDA = 20;
+const ENERGIA_MAX = 8;
+const MANO_MAX = 8;
+const CARRILES = [0, 1, 2];
+const otro = (p      )       => (p === 0 ? 1 : 0);
+function clonar(s        )         {
+  const j = (x         )          => ({
+    ...x,
+    mazo: x.mazo.slice(),
+    mano: x.mano.slice(),
+    descarte: x.descarte.slice(),
+    carriles: x.carriles.map((c) => ({ criatura: c.criatura && { ...c.criatura }, trampa: c.trampa })),
+  });
+  return { ...s, jugadores: [j(s.jugadores[0]), j(s.jugadores[1])] };
+}
+// mulberry32
+function azar(s        )         {
+  s.azar = (s.azar + 0x6d2b79f5) | 0;
+  let t = Math.imul(s.azar ^ (s.azar >>> 15), 1 | s.azar);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function mezclar   (s        , xs     )       {
+  for (let i = xs.length - 1; i > 0; i--) {
+    const k = Math.floor(azar(s) * (i + 1));
+    [xs[i], xs[k]] = [xs[k], xs[i]];
+  }
+}
+const ataqueDe = (c          ) => Math.max(0, CARTAS[c.carta].ataque  + c.extra + c.extraTurno);
+const vidaDe = (c          ) => CARTAS[c.carta].vida  - c.dano;
+const puedeAtacar = (c          ) => !c.agotada && !c.reciente && !c.dormida && ataqueDe(c) > 0;
+function nuevaPartida(semilla        , facciones                    )         {
+  const jugador = (faccion         )          => ({
+    faccion, vida: VIDA, energia: 0, energiaMax: 0,
+    mazo: MAZOS[faccion].slice(), mano: [], descarte: [],
+    carriles: CARRILES.map(() => ({ criatura: null, trampa: null })), fatiga: 0,
+  });
+  const s         = { azar: semilla | 0, turno: 0, activo: 0, ganador: null, jugadores: [jugador(facciones[0]), jugador(facciones[1])], prox: 1 };
+  for (const j of s.jugadores) mezclar(s, j.mazo);
+  s.activo = azar(s) < 0.5 ? 0 : 1;
+  const m = new Mesa(s, false);
+  m.robar(s.activo, 4);
+  m.robar(otro(s.activo), 5);
+  m.empezarTurno();
+  return s;
+}
+function acciones(s        )           {
+  if (s.ganador !== null) return [];
+  const yo = s.activo, el = otro(yo);
+  const J = s.jugadores[yo], R = s.jugadores[el];
+  const r           = [];
+  for (const { uid, carta } of J.mano) {
+    const c = CARTAS[carta];
+    if (c.costo > J.energia) continue;
+    if (c.tipo === 'criatura') for (const carril of CARRILES) r.push({ t: 'jugar', uid, carril });
+    else if (c.tipo === 'trampa') { for (const carril of CARRILES) if (!J.carriles[carril].trampa) r.push({ t: 'jugar', uid, carril }); }
+    else if (!c.objetivo) r.push({ t: 'jugar', uid });
+    else {
+      const p = c.objetivo === 'criaturaPropia' ? yo : el;
+      const lado = p === yo ? J : R;
+      for (const carril of CARRILES) if (lado.carriles[carril].criatura) r.push({ t: 'jugar', uid, objetivo: { p, carril } });
+      if (c.objetivo === 'enemigo') r.push({ t: 'jugar', uid, objetivo: { p, carril: -1 } });
+    }
+  }
+  for (const carril of CARRILES) {
+    const c = J.carriles[carril].criatura;
+    if (c && puedeAtacar(c)) r.push({ t: 'atacar', carril });
+  }
+  r.push({ t: 'fin' });
+  return r;
+}
+const igual = (a        , b        ) => {
+  if (a.t !== b.t) return false;
+  if (a.t === 'fin') return true;
+  if (a.t === 'atacar') return a.carril === (b            ).carril;
+  const o = b            ;
+  return a.uid === o.uid && a.carril === o.carril && a.objetivo?.p === o.objetivo?.p && a.objetivo?.carril === o.objetivo?.carril;
+};
+const esLegal = (s        , a        ) => acciones(s).some((x) => igual(x, a));
+// No modifica el estado recibido. Con `fotos`, cada evento lleva el tablero de ese momento.
+function aplicar(previo        , a        , fotos = false)                                        {
+  if (!esLegal(previo, a)) throw new Error(`Jugada ilegal: ${JSON.stringify(a)}`);
+  const s = clonar(previo);
+  const m = new Mesa(s, fotos);
+  if (a.t === 'fin') m.terminarTurno();
+  else if (a.t === 'atacar') m.atacar(a.carril);
+  else m.jugar(a.uid, a.carril, a.objetivo);
+  return { estado: s, eventos: m.eventos };
+}
+class Mesa {
+  s        ;
+  fotos         ;
+  eventos           = [];
+  constructor(s        , fotos         ) { this.s = s; this.fotos = fotos; }
+  emitir(k             , p      , mas                  = {}) {
+    this.eventos.push({ k, p, ...mas, foto: this.fotos ? clonar(this.s) : null });
+  }
+  criatura(o          ) { return o.carril < 0 ? null : this.s.jugadores[o.p].carriles[o.carril].criatura; }
+  robar(p      , n        ) {
+    const j = this.s.jugadores[p];
+    for (let i = 0; i < n && this.s.ganador === null; i++) {
+      const carta = j.mazo.pop();
+      if (!carta) {
+        j.fatiga++;
+        this.emitir('fatiga', p, { n: j.fatiga });
+        this.danarJugador(p, j.fatiga);
+      } else this.aMano(p, carta, 'roba');
+    }
+  }
+  aMano(p      , carta        , k         ) {
+    const j = this.s.jugadores[p];
+    if (j.mano.length >= MANO_MAX) {
+      j.descarte.push(carta);
+      this.emitir('quema', p, { carta });
+    } else {
+      j.mano.push({ uid: this.s.prox++, carta });
+      if (k) this.emitir(k, p);
+    }
+  }
+  empezarTurno() {
+    const s = this.s, p = s.activo, j = s.jugadores[p];
+    s.turno++;
+    j.energiaMax = Math.min(ENERGIA_MAX, j.energiaMax + 1);
+    j.energia = j.energiaMax;
+    for (const { criatura: c } of j.carriles) if (c) { c.reciente = false; c.agotada = false; c.turnos++; }
+    this.emitir('turno', p);
+    for (const carril of CARRILES) this.revisarEvolucion({ p, carril }, 'sobrevive');
+    if (s.turno > 1) this.robar(p, 1);
+  }
+  terminarTurno() {
+    const s = this.s;
+    for (const { criatura: c } of s.jugadores[s.activo].carriles) if (c) {
+      c.extraTurno = 0;
+      if (c.dormida) c.dormida--;
+    }
+    s.activo = otro(s.activo);
+    this.empezarTurno();
+  }
+  jugar(uid        , carril         , objetivo           ) {
+    const p = this.s.activo, j = this.s.jugadores[p];
+    const i = j.mano.findIndex((c) => c.uid === uid);
+    const id = j.mano[i].carta, c = CARTAS[id];
+    j.mano.splice(i, 1);
+    j.energia -= c.costo;
+    if (c.tipo === 'trampa') {
+      j.carriles[carril ].trampa = id;
+      this.emitir('coloca', p, { carril });
+    } else if (c.tipo === 'hechizo') {
+      j.descarte.push(id);
+      this.emitir('hechizo', p, { carta: id });
+      this.efectos(c.efectos , p, objetivo ?? null);
+    } else {
+      const l = j.carriles[carril ];
+      if (l.criatura) j.descarte.push(l.criatura.base);
+      l.criatura = { uid, carta: id, base: id, dano: 0, extra: 0, extraTurno: 0, reciente: !c.veloz, agotada: false, dormida: 0, turnos: 0 };
+      this.emitir('entra', p, { carril, carta: id });
+      if (c.alEntrar) this.efectos(c.alEntrar, p, { p: otro(p), carril: carril  });
+      this.dispararTrampa('entra', { p, carril: carril  });
+    }
+  }
+  // Devuelve true si la criatura que la activó ya no puede seguir.
+  dispararTrampa(cuando                   , quien          )          {
+    const p = otro(quien.p), l = this.s.jugadores[p].carriles[quien.carril];
+    const antes = this.criatura(quien);
+    if (!antes || this.s.ganador !== null || !l.trampa || CARTAS[l.trampa].disparo !== cuando) return false;
+    const id = l.trampa;
+    l.trampa = null;
+    this.s.jugadores[p].descarte.push(id);
+    this.emitir('trampa', p, { carril: quien.carril, carta: id });
+    this.efectos(CARTAS[id].efectos , p, quien);
+    return this.criatura(quien)?.uid !== antes.uid;
+  }
+  atacar(carril        ) {
+    const p = this.s.activo, el = otro(p);
+    const A           = { p, carril }, D           = { p: el, carril };
+    const a = this.criatura(A) ;
+    a.agotada = true;
+    if (this.dispararTrampa('ataca', A)) return;
+    this.emitir('ataca', p, { carril });
+    const d = this.criatura(D), fuerza = ataqueDe(a);
+    if (!d) {
+      this.danarJugador(el, fuerza);
+      if (fuerza > 0) this.revisarEvolucion(A, 'golpea');
+      return;
+    }
+    const hecho = Math.max(0, fuerza - (CARTAS[d.carta].coraza ?? 0));
+    const sobra = hecho - vidaDe(d);
+    const contra = ataqueDe(d);
+    this.danarCriatura(D, fuerza);
+    this.danarCriatura(A, contra);
+    const murioD = this.limpiar(D), murioA = this.limpiar(A);
+    if (murioD && sobra > 0 && CARTAS[a.carta].arrollar) this.danarJugador(el, sobra);
+    if (!murioA) { if (murioD) this.revisarEvolucion(A, 'derrota'); this.revisarEvolucion(A, 'combate'); }
+    if (!murioD) { if (murioA) this.revisarEvolucion(D, 'derrota'); this.revisarEvolucion(D, 'combate'); }
+  }
+  efectos(xs          , duenio      , o                 ) {
+    for (const x of xs) {
+      if (this.s.ganador !== null) return;
+      const c = o && this.criatura(o);
+      switch (x.e) {
+        case 'dano':
+          if (o && o.carril < 0) this.danarJugador(o.p, x.nJugador ?? x.n);
+          else if (o && c) { this.danarCriatura(o, x.n); this.limpiar(o); }
+          break;
+        case 'danoRival': this.danarJugador(otro(duenio), x.n); break;
+        case 'rebotar':
+          if (o && c) {
+            this.emitir('rebota', o.p, { carril: o.carril, carta: c.carta });
+            this.s.jugadores[o.p].carriles[o.carril].criatura = null;
+            this.aMano(o.p, c.base);
+          }
+          break;
+        case 'potenciar':
+          if (o && c) {
+            c.extraTurno += x.ataque;
+            if (x.veloz) c.reciente = false;
+            this.emitir('potencia', o.p, { carril: o.carril, n: x.ataque });
+          }
+          break;
+        case 'potenciarOtras': {
+          // "Otras" es todo menos la criatura recién entrada, que está frente al objetivo.
+          for (const carril of CARRILES) {
+            const b = this.criatura({ p: duenio, carril });
+            if (b && carril !== o?.carril) { b.extra += x.ataque; this.emitir('potencia', duenio, { carril, n: x.ataque }); }
+          }
+          break;
+        }
+        case 'debilitar':
+          if (o && c) { c.extra -= x.n; this.emitir('debilita', o.p, { carril: o.carril, n: x.n }); }
+          break;
+        case 'dormir':
+          // Dura hasta el final del próximo turno del dueño, sin contar el que está en curso.
+          if (o && c) { c.dormida = this.s.activo === o.p ? 2 : 1; this.emitir('duerme', o.p, { carril: o.carril }); }
+          break;
+        case 'curar': {
+          const j = this.s.jugadores[duenio], antes = j.vida;
+          j.vida = Math.min(VIDA, j.vida + x.n);
+          this.emitir('cura', duenio, { n: j.vida - antes });
+          break;
+        }
+        case 'robar': this.robar(duenio, x.n); break;
+      }
+    }
+  }
+  danarJugador(p      , n        ) {
+    const s = this.s;
+    if (n <= 0 || s.ganador !== null) return;
+    s.jugadores[p].vida = Math.max(0, s.jugadores[p].vida - n);
+    this.emitir('dano', p, { carril: -1, n });
+    if (s.jugadores[p].vida === 0) { s.ganador = otro(p); this.emitir('gana', s.ganador); }
+  }
+  danarCriatura(o          , n        ) {
+    const c = this.criatura(o) ;
+    const real = Math.max(0, n - (CARTAS[c.carta].coraza ?? 0));
+    c.dano += real;
+    if (n > 0) this.emitir('dano', o.p, { carril: o.carril, n: real });
+  }
+  limpiar(o          )          {
+    const c = this.criatura(o);
+    if (!c || vidaDe(c) > 0) return false;
+    this.emitir('muere', o.p, { carril: o.carril, carta: c.carta });
+    this.s.jugadores[o.p].carriles[o.carril].criatura = null;
+    this.s.jugadores[o.p].descarte.push(c.base);
+    return true;
+  }
+  revisarEvolucion(o          , motivo        ) {
+    const c = this.criatura(o), ev = c && CARTAS[c.carta].evoluciona;
+    if (!c || !ev || this.s.ganador !== null || ev.condicion !== motivo) return;
+    if (motivo === 'sobrevive' && c.turnos < ev.n) return;
+    c.carta = ev.a;
+    c.dano = 0;
+    this.emitir('evoluciona', o.p, { carril: o.carril, carta: ev.a });
+    const al = CARTAS[ev.a].alEvolucionar;
+    if (al) this.efectos(al, o.p, { p: otro(o.p), carril: o.carril });
+  }
+}
+// IA rival: explora secuencias de jugadas de su turno y se queda con la mejor.
+// No hace trampa: antes de pensar borra lo que no podría ver (ver `ocultar`).
+function ocultar(s        , yo      )         {
+  const v = clonar(s);
+  const rival = v.jugadores[yo === 0 ? 1 : 0];
+  rival.mano = rival.mano.map((_, i) => ({ uid: -1 - i, carta: 'chispa' }));
+  rival.mazo = rival.mazo.map(() => 'chispa');
+  for (const l of rival.carriles) l.trampa = null;
+  // Sabe qué le queda en el mazo, pero no el orden.
+  v.azar = s.turno * 7919 + yo;
+  v.jugadores[yo].mazo.sort();
+  mezclar(v, v.jugadores[yo].mazo);
+  return v;
+}
+function valor(c          )         {
+  const k = CARTAS[c.carta];
+  return 1 + ataqueDe(c) + vidaDe(c) * 0.75 + (k.coraza ?? 0) * 1.5 + (k.arrollar ? 0.5 : 0) + (k.evoluciona ? 0.8 : 0) - (c.dormida ? 1 : 0);
+}
+// Puntaje del tablero tal como queda al pasarle el turno al rival.
+function evaluar(s        , yo      )         {
+  const el       = yo === 0 ? 1 : 0;
+  if (s.ganador === yo) return 10000;
+  if (s.ganador === el) return -10000;
+  const J = s.jugadores[yo], R = s.jugadores[el];
+  let p = 0, amenaza = 0, presion = 0;
+  for (const i of CARRILES) {
+    const a = J.carriles[i].criatura, b = R.carriles[i].criatura;
+    const t = J.carriles[i].trampa && CARTAS[J.carriles[i].trampa ];
+    if (a) p += valor(a);
+    if (b) p -= valor(b);
+    if (a && !b) presion += ataqueDe(a);
+    if (b && !a && !b.dormida) amenaza += ataqueDe(b);
+    if (a && b) {
+      // Quién saldría ganando si se atacan.
+      if (ataqueDe(b) >= vidaDe(a) && !b.dormida) p -= valor(a) * 0.35;
+      if (ataqueDe(a) >= vidaDe(b)) p += valor(b) * 0.3;
+    }
+    if (t) p += 1 + t.costo + (t.disparo === 'ataca' ? (b ? 1 : 0) : (b ? -0.5 : 0.8));
+  }
+  p += presion * 0.5 - amenaza * 0.7;
+  if (amenaza >= J.vida) p -= 60;
+  if (presion >= R.vida) p += 8;
+  const urgencia = (v        ) => v + 12 * (1 - 1 / (1 + Math.max(0, 10 - v) / 10)) * -1;
+  p += urgencia(J.vida) * 0.8 - urgencia(R.vida) * 0.8;
+  p += Math.min(J.mano.length, 6) * 1.3 - Math.min(R.mano.length, 6) * 0.9;
+  return p;
+}
+function pensar(real        , nivel        = 'normal', rnd               = Math.random)         {
+  const yo = real.activo, el       = yo === 0 ? 1 : 0;
+  const trampaRival = real.jugadores[el].carriles.map((l) => l.trampa !== null);
+  const ancho = nivel === 'normal' ? 14 : 1;
+  const ruido = nivel === 'normal' ? 0 : 20;
+  const inicio = ocultar(real, yo);
+  let haz         = [{ s: inicio, primera: null, riesgo: 0, puntos: -Infinity }];
+  let mejor                                = { a: { t: 'fin' }, puntos: evaluar(inicio, yo) + rnd() * ruido };
+  for (let paso = 0; paso < 14 && haz.length; paso++) {
+    const hijos = new Map              ();
+    for (const n of haz) for (const a of acciones(n.s)) {
+      if (a.t === 'fin') continue;
+      const { estado } = aplicar(n.s, a);
+      let riesgo = n.riesgo;
+      // Las trampas boca abajo se ven: atacar o entrar ahí tiene un costo esperado.
+      const atacante = a.t === 'atacar' && n.s.jugadores[yo].carriles[a.carril].criatura;
+      if (atacante && trampaRival[a.carril]) riesgo += 0.8 + valor(atacante) * 0.15;
+      if (a.t === 'jugar' && a.carril !== undefined && trampaRival[a.carril]) riesgo += 0.6;
+      const puntos = evaluar(estado, yo) - riesgo + rnd() * ruido;
+      const primera = n.primera ?? a;
+      if (puntos > mejor.puntos + 1e-9) mejor = { a: primera, puntos };
+      const j = estado.jugadores;
+      const clave = JSON.stringify([j[0].vida, j[1].vida, j[yo].energia, j[0].carriles, j[1].carriles, j[yo].mano.map((c) => c.carta).sort()]);
+      const previo = hijos.get(clave);
+      if (estado.ganador === null && (!previo || previo.puntos < puntos)) hijos.set(clave, { s: estado, primera, riesgo, puntos });
+    }
+    haz = [...hijos.values()].sort((x, y) => y.puntos - x.puntos).slice(0, ancho);
+  }
+  return mejor.a;
+}
+// Dibujos de las cartas en SVG, 120x80. Las evoluciones reusan la figura con más presencia.
+const ojo = (x        , y        , r = 2.6) => `<circle cx="${x}" cy="${y}" r="${r + 1.6}" fill="#fff8e8"/><circle cx="${x + 0.6}" cy="${y}" r="${r}" fill="#1c0f12"/>`;
+// m: color principal, o: sombra, l: luz
+const trazo = (d        , c        , w        ) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const llama = ({ m, o, l }        ) => `<path d="M60 8C76 26 86 38 84 54C82 68 72 75 60 75C47 75 36 67 36 53C36 42 45 37 46 24C53 29 56 34 57 39C62 31 63 20 60 8Z" fill="${m}"/><path d="M60 75C72 75 82 68 84 54C85 45 82 37 76 29C80 50 70 66 48 72C52 74 56 75 60 75Z" fill="${o}"/><path d="M60 40C69 50 73 55 71 63C69 70 64 72 59 72C52 72 47 67 48 60C49 54 56 52 60 40Z" fill="${l}"/>${ojo(54, 58)}${ojo(66, 58)}`;
+const zorro = ({ m, o, l }        ) => `<path d="M24 8L48 27Q60 23 72 27L96 8L94 42Q82 62 60 76Q38 62 26 42Z" fill="${m}"/><path d="M96 8L72 27Q66 24 60 24L60 76Q82 62 94 42Z" fill="${o}"/><path d="M26 42Q48 42 60 76Q38 62 26 42ZM94 42Q72 42 60 76Q82 62 94 42Z" fill="${l}"/><path d="M31 17L44 28L33 34ZM89 17L76 28L87 34Z" fill="#3b0f0a"/><path d="M54 66L66 66L60 75Z" fill="#1c0f12"/>${ojo(46, 43, 3)}${ojo(73, 43, 3)}`;
+const salamandra = ({ m, o, l }        ) => `${trazo('M40 58L32 46M50 54L56 70M74 42L64 30M84 34L94 46', o, 6)}${trazo('M10 50C18 74 36 66 48 56C62 44 70 42 82 34', m, 15)}${trazo('M12 54C20 74 36 69 48 60C62 48 72 46 84 38', o, 4)}<ellipse cx="93" cy="26" rx="17" ry="12" transform="rotate(-24 93 26)" fill="${m}"/><g fill="${l}"><circle cx="30" cy="62" r="4"/><circle cx="46" cy="54" r="4"/><circle cx="61" cy="44" r="4"/><circle cx="76" cy="36" r="4"/></g>${ojo(97, 20)}`;
+const herrero = ({ m, o, l }        ) => `<path d="M30 78C30 50 40 38 58 38C76 38 86 50 86 78Z" fill="${m}"/><path d="M58 38C76 38 86 50 86 78L66 78C70 60 68 46 58 38Z" fill="${o}"/><path d="M42 12H70Q76 12 75 20L72 38H42L38 20Q37 12 42 12Z" fill="${o}"/><path d="M45 22H53V28H45ZM60 22H68V28H60Z" fill="${l}"/>${trazo('M40 78L50 60L46 54M62 76L60 64', l, 3)}${trazo('M84 72L96 24', '#5b3a26', 6)}<path d="M80 8L114 16L110 34L76 26Z" fill="#4a4146"/><path d="M80 8L114 16L113 21L79 13Z" fill="#8d8288"/>`;
+const toro = ({ m, o, l }        ) => `<path d="M40 30C22 32 12 22 12 6C20 16 30 18 44 18ZM80 30C98 32 108 22 108 6C100 16 90 18 76 18Z" fill="${l}"/><path d="M40 16Q60 8 80 16L86 34L76 62Q60 78 44 62L34 34Z" fill="${m}"/><path d="M60 12Q70 12 80 16L86 34L76 62Q68 70 60 71Z" fill="${o}"/><path d="M44 54Q60 46 76 54L74 66Q60 80 46 66Z" fill="${l}"/><circle cx="53" cy="61" r="3" fill="#3b0f0a"/><circle cx="67" cy="61" r="3" fill="#3b0f0a"/><path d="M42 30L55 36M78 30L65 36" stroke="#3b0f0a" stroke-width="4" stroke-linecap="round"/>${ojo(50, 40)}${ojo(69, 40)}`;
+const dragon = ({ m, o, l }        ) => `<path d="M46 52C40 30 24 14 4 10C12 18 14 24 13 32C20 30 24 33 26 40C33 40 38 44 46 52Z" fill="${o}"/><path d="M14 80C22 56 40 56 50 42C58 28 66 14 88 14L114 26Q116 34 106 36L88 38C80 42 80 50 76 60C74 70 70 76 66 80Z" fill="${m}"/><path d="M50 80C62 70 66 56 72 44C76 38 82 36 88 38C80 42 80 50 76 60C74 70 70 76 66 80Z" fill="${l}"/><path d="M78 16C72 8 66 4 56 4C64 10 66 14 69 20ZM66 22L52 18L60 29ZM56 34L42 32L50 42Z" fill="${o}"/><path d="M94 37L97 43L100 36Z" fill="#fff8e8"/>${ojo(88, 23)}`;
+const medusa = ({ m, o, l }        ) => `${trazo('M42 42C34 54 48 60 38 76M54 44C50 56 60 62 52 78M68 44C64 56 76 62 68 78M80 42C78 52 90 60 80 74', o, 4)}<path d="M26 44C26 20 42 6 60 6C78 6 94 20 94 44Q86 50 77 44Q69 50 60 44Q51 50 43 44Q34 50 26 44Z" fill="${m}"/><path d="M60 6C78 6 94 20 94 44Q86 50 77 44C82 26 74 12 60 6Z" fill="${o}"/><path d="M36 30C38 20 46 14 54 13" stroke="${l}" stroke-width="5" fill="none" stroke-linecap="round"/>${ojo(51, 34)}${ojo(66, 34)}`;
+const cangrejo = ({ m, o, l }        ) => `${trazo('M34 56L16 62M36 64L22 74M86 56L104 62M84 64L98 74M36 48L22 36M84 48L98 36', o, 5)}<path d="M8 10C20 4 32 14 30 30C28 40 14 40 8 30L20 24Z" fill="${m}"/><path d="M112 10C100 4 88 14 90 30C92 40 106 40 112 30L100 24Z" fill="${m}"/>${trazo('M50 40L48 26M70 40L72 26', o, 4)}<path d="M28 54C28 40 42 34 60 34C78 34 92 40 92 54C92 68 78 74 60 74C42 74 28 68 28 54Z" fill="${m}"/><path d="M28 56C36 66 84 66 92 56C91 68 78 74 60 74C42 74 29 68 28 56Z" fill="${o}"/><path d="M40 46Q60 36 80 46" stroke="${l}" stroke-width="4" fill="none" stroke-linecap="round"/>${ojo(48, 24, 3)}${ojo(72, 24, 3)}`;
+const sirena = ({ m, o, l }        ) => `<path d="M40 8C20 14 22 44 14 58C30 60 40 50 44 40Z" fill="#7a2f4d"/><path d="M36 34C50 30 62 36 68 50C76 66 90 64 94 44L104 48C102 74 80 84 62 76C46 70 34 56 36 34Z" fill="${m}"/><path d="M46 52C54 68 76 80 94 60C86 78 72 80 62 76C54 72 48 64 46 52Z" fill="${o}"/><path d="M96 48C82 40 78 28 80 18C88 20 94 26 98 32C100 24 106 18 114 16C116 30 110 42 100 48Z" fill="${l}"/><path d="M36 34L52 33L54 46Q46 52 38 46Z" fill="#e9b08d"/><circle cx="47" cy="22" r="13" fill="#e9b08d"/><path d="M32 22C32 6 56 2 61 18C50 18 44 18 40 26C38 32 34 32 32 22Z" fill="#a1425f"/>${ojo(51, 23, 1.8)}`;
+const tiburon = ({ m, o, l }        ) => `<path d="M50 24C54 12 62 6 72 4C70 12 72 18 76 24Z" fill="${o}"/><path d="M24 40L4 18C4 34 6 40 14 44C8 50 4 58 6 68L26 50Z" fill="${o}"/><path d="M18 44C36 22 72 16 98 28Q112 34 116 42Q104 48 92 50C70 68 36 62 18 44Z" fill="${m}"/><path d="M18 44C40 52 70 52 92 50C70 68 36 62 18 44Z" fill="${l}"/><path d="M54 54L44 76L72 56Z" fill="${o}"/><path d="M88 50L91 43L95 49L98 42L102 47L105 41L109 45Q100 49 88 50Z" fill="#fff8e8"/>${trazo('M72 34L70 44M78 33L76 43', o, 2.5)}${ojo(95, 34)}`;
+const tortuga = ({ m, o, l }        ) => `<path d="M28 60L20 76H38L44 62ZM76 62L80 76H96L90 58Z" fill="${o}"/><path d="M84 56C92 54 92 40 102 38C114 38 118 50 112 56C104 62 94 66 84 64Z" fill="#6dbd93"/><path d="M14 62C12 30 34 14 54 14C76 14 94 32 94 62Q54 72 14 62Z" fill="${m}"/><path d="M54 14C76 14 94 32 94 62Q80 66 66 66C80 48 74 26 54 14Z" fill="${o}"/><path d="M38 30L54 24L68 32L66 48L50 54L36 46Z" fill="${l}" opacity=".75"/>${ojo(106, 46, 2.2)}`;
+const isla = (p        ) => `<g transform="translate(8 22) scale(.74)">${tortuga(p)}</g><path d="M30 36Q48 22 68 38Z" fill="#e8c98a"/>${trazo('M50 30C50 22 52 18 55 12', '#6b4226', 4)}<path d="M55 12C46 4 38 6 34 12C44 10 50 11 55 12C50 14 46 18 46 24C52 20 54 16 55 12C62 4 72 6 76 13C68 11 60 11 55 12C62 14 66 18 66 24C60 21 57 17 55 12Z" fill="#4f8f3a"/>`;
+const kraken = ({ m, o, l }        ) => `${trazo('M44 50C30 50 28 70 12 68C2 66 6 54 14 58M54 54C50 68 40 78 28 78M66 54C70 68 80 78 92 78M76 50C90 50 92 70 108 68C118 66 114 54 106 58', o, 8)}<path d="M60 2C84 2 92 22 84 38C80 48 82 52 76 58Q60 68 44 58C38 52 40 48 36 38C28 22 36 2 60 2Z" fill="${m}"/><path d="M60 2C84 2 92 22 84 38C80 48 82 52 76 58Q70 62 62 63C76 44 78 18 60 2Z" fill="${o}"/><path d="M44 20C46 12 52 9 58 9" stroke="${l}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M42 34L56 40M78 34L64 40" stroke="#06232b" stroke-width="4" stroke-linecap="round"/>${ojo(51, 44, 3.2)}${ojo(69, 44, 3.2)}`;
+const flecha = ({ m, o, l }        ) => `<path d="M6 62C22 60 18 44 34 46C30 32 48 34 56 26L74 44C64 54 66 66 52 62C50 76 36 66 6 62Z" fill="${m}"/><path d="M20 60C32 58 34 50 46 50C48 44 54 42 58 38L64 44C56 50 56 58 46 56C40 64 32 60 20 60Z" fill="${l}"/>${trazo('M34 66L92 20', '#3b0f0a', 5)}<path d="M112 4L102 34L82 12Z" fill="${o}"/>`;
+const furia = ({ m, o, l }        ) => `<circle cx="60" cy="40" r="34" fill="${l}"/><path d="M30 6C44 26 46 48 36 76C54 52 52 26 30 6ZM54 2C70 24 72 50 60 80C80 54 78 22 54 2ZM80 6C94 26 94 48 84 74C102 52 102 26 80 6Z" fill="${m}"/><path d="M54 2C70 24 72 50 60 80C80 54 78 22 54 2Z" fill="${o}"/>`;
+const suelo = ({ m, o, l }        ) => `<path d="M0 54L30 48L60 54L92 48L120 54V80H0Z" fill="#4a1a12"/><path d="M34 80L46 64L40 56L62 60L58 70L72 80Z" fill="${l}"/><path d="M36 58C26 44 38 36 38 20C50 32 52 46 48 58ZM62 56C50 36 66 26 64 6C82 24 84 44 76 56ZM88 54C82 44 90 38 90 28C100 36 102 46 98 54Z" fill="${m}"/><path d="M66 56C62 44 70 38 70 28C78 38 78 48 74 56Z" fill="${l}"/><path d="M38 80L50 64L62 66L54 80Z" fill="${o}"/>`;
+const contragolpe = ({ m, o, l }        ) => `<path d="M60 6L94 16C94 46 84 66 60 78C36 66 26 46 26 16Z" fill="${o}"/><path d="M60 14L86 22C85 46 77 60 60 69C43 60 35 46 34 22Z" fill="${m}"/><path d="M66 16L44 44H58L52 66L78 36H62Z" fill="${l}"/>${trazo('M10 30L22 34M6 46L24 46M110 30L98 34M114 46L96 46', l, 4)}`;
+const ola = ({ m, o, l }        ) => `<path d="M0 80C6 40 34 8 72 10C98 12 108 32 98 46C92 54 78 50 80 40C70 38 62 50 70 62C78 74 100 74 120 66V80Z" fill="${m}"/><path d="M14 80C20 48 42 24 70 24C56 34 48 54 60 80Z" fill="${o}"/><path d="M72 10C98 12 108 32 98 46C98 28 88 18 66 18C48 18 30 28 18 44C30 22 50 8 72 10Z" fill="${l}"/><circle cx="106" cy="22" r="4" fill="${l}"/><circle cx="112" cy="36" r="3" fill="${l}"/>`;
+const bajamar = ({ m, o, l }        ) => `<circle cx="84" cy="22" r="15" fill="#fff3cf"/><path d="M0 60Q30 50 60 58T120 56V80H0Z" fill="${m}"/><path d="M0 70Q34 62 66 70T120 68V80H0Z" fill="${o}"/><path d="M42 66C18 56 18 26 42 18C66 26 66 56 42 66Z" fill="${l}"/><path d="M42 64V20M36 63C26 50 27 34 34 24M48 63C58 50 57 34 50 24" stroke="${m}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const remolino = ({ m, o, l }        ) => `<ellipse cx="60" cy="40" rx="54" ry="34" fill="${m}"/><ellipse cx="60" cy="42" rx="40" ry="24" fill="${o}"/>${trazo('M14 36C24 10 84 6 100 32C110 54 70 66 44 56C26 48 36 30 60 30C78 30 82 46 64 47', l, 5)}`;
+const algas = ({ m, o, l }        ) => `${trazo('M14 80C4 60 26 48 14 26C10 18 14 8 20 4M106 80C116 60 94 48 106 26C110 18 106 8 100 4', m, 8)}${trazo('M38 80C28 58 50 46 38 24M82 80C92 58 70 46 82 24M60 80C52 60 68 48 60 14', o, 7)}${trazo('M8 22C40 40 80 40 112 22M8 46C40 64 80 64 112 46', l, 3)}`;
+const DIBUJO                                        = {
+  chispa: llama, llamarada: llama, zorro, zorro2: zorro, salamandra, salamandra2: salamandra, herrero, toro, toro2: toro, dragon, flecha, furia, suelo, contragolpe,
+  medusa, medusa2: medusa, cangrejo, cangrejo2: cangrejo, sirena, tiburon, tiburon2: tiburon, tortuga, tortuga2: isla, kraken, ola, bajamar, remolino, algas,
+};
+const PALETA = {
+  brasa: { base: { m: '#e2572b', o: '#a92f19', l: '#ffc25c' }, evo: { m: '#ff8a1f', o: '#d93d12', l: '#ffe590' }, fondo: '#f7d3ae', fondoEvo: '#651710', halo: '#a32a17' },
+  marea: { base: { m: '#24909a', o: '#11606d', l: '#b4ebdc' }, evo: { m: '#4cc3bd', o: '#1b8795', l: '#e4fff0' }, fondo: '#c4e4dc', fondoEvo: '#073f4c', halo: '#0f6472' },
+};
+function arte(id        )         {
+  const c = CARTAS[id], p = PALETA[c.faccion], evo = c.esEvolucion;
+  const fondo = evo
+    ? `<rect width="120" height="80" fill="${p.fondoEvo}"/><circle cx="60" cy="42" r="39" fill="${p.halo}"/>`
+    : `<rect width="120" height="80" fill="${p.fondo}"/><ellipse cx="60" cy="80" rx="70" ry="16" fill="${p.base.o}" opacity=".22"/>`;
+  return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${fondo}<g transform="translate(9 7) scale(.85)">${DIBUJO[id](evo ? p.evo : p.base)}</g></svg>`;
+}
+const figura = (id        ) => `<svg viewBox="0 0 120 80" aria-hidden="true">${DIBUJO[id](PALETA[CARTAS[id].faccion].evo)}</svg>`;
+// Pantalla: dibuja el estado, traduce toques en acciones y anima los eventos del motor.
+const $ = (id        ) => document.getElementById(id) ;
+const FACCION = { brasa: { nombre: 'Brasa', lema: 'Ataca rápido y crece destruyendo.', cara: 'dragon' }, marea: { nombre: 'Marea', lema: 'Aguanta, devuelve criaturas y crece con el tiempo.', cara: 'kraken' } };
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esperar = (ms        ) => new Promise((r) => setTimeout(r, ms));
+let estado                = null;
+let nivel        = 'normal';
+let eleccion           = null;
+let ocupado = false;
+let mensaje = '';
+let registro           = [];
+let marca = { ganadas: 0, perdidas: 0 };
+let ronda = 0; // cambia al empezar otra partida: corta animaciones viejas
+// --- Guardado ---
+const CLAVE = 'brasa-y-marea';
+const datos = () => ({ estado, nivel, registro: registro.slice(-60), marca });
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(datos())); } catch { /* sin almacenamiento */ } }
+function cargar(d     ) {
+  if (!d) return;
+  estado = d.estado ?? null; nivel = d.nivel ?? 'normal'; registro = d.registro ?? []; marca = d.marca ?? marca;
+}
+// --- Dibujo ---
+const enMano = (s        , uid        ) => s.jugadores[0].mano.find((c) => c.uid === uid);
+const detalle = (c       ) => `<b>${c.nombre}</b>${c.tipo === 'criatura' ? ` ${c.ataque}/${c.vida}` : c.tipo === 'hechizo' ? ', hechizo' : ', trampa'}. ${textoDe(c)}`;
+// Acciones posibles con lo que está elegido, según dónde se toque.
+function opciones()                      {
+  const r = new Map                ();
+  if (!estado || !eleccion || ocupado || estado.activo !== 0) return r;
+  for (const a of acciones(estado)) {
+    if (a.t === 'atacar' && eleccion.k === 'campo' && eleccion.p === 0 && a.carril === eleccion.carril) { r.set(`1:${a.carril}`, a); r.set('boton', a); }
+    if (a.t === 'jugar' && eleccion.k === 'mano' && a.uid === eleccion.uid) {
+      if (a.objetivo) r.set(`${a.objetivo.p}:${a.objetivo.carril}`, a);
+      else if (a.carril !== undefined) r.set(CARTAS[enMano(estado, a.uid) .carta].tipo === 'trampa' ? `t:${a.carril}` : `0:${a.carril}`, a);
+      else r.set('boton', a);
+    }
+  }
+  return r;
+}
+function htmlCriatura(c          , p      , carril        , blanco         , turnoMio         )         {
+  const k = CARTAS[c.carta], atq = ataqueDe(c), lista = p === 0 && turnoMio && puedeAtacar(c);
+  const elegida = eleccion?.k === 'campo' && eleccion.p === p && eleccion.carril === carril;
+  const jugandoEncima = blanco && p === 0 && eleccion?.k === 'mano' && CARTAS[enMano(estado , eleccion.uid)?.carta ?? '']?.tipo === 'criatura';
+  const cinta = jugandoEncima ? 'Reemplazar' : c.dormida ? 'Dormida' : lista ? 'Lista' : c.reciente && p === 0 ? 'Recién llega' : '';
+  const clase = ['hueco criatura', blanco && 'blanco', elegida && 'elegida', lista && 'lista', p === 0 && c.agotada && 'agotada'].filter(Boolean).join(' ');
+  return `<button class="${clase}" data-a="campo" data-p="${p}" data-c="${carril}" data-f="${p}:${carril}" aria-label="${p ? 'Rival' : 'Tuya'}: ${k.nombre}, ataque ${atq}, vida ${vidaDe(c)}${cinta ? ', ' + cinta : ''}">
+    <span class="dib">${arte(c.carta)}${cinta ? `<span class="cinta">${cinta}</span>` : ''}</span>
+    <span class="pie"><span class="num atq ${atq > k.ataque  ? 'sube' : atq < k.ataque  ? 'baja' : ''}">${atq}</span><span class="nom">${k.nombre}</span><span class="num vid ${c.dano ? 'herida' : ''}">${Math.max(0, vidaDe(c))}</span></span></button>`;
+}
+function htmlLado(s        , p      , ops                     )         {
+  return CARRILES.map((i) => {
+    const l = s.jugadores[p].carriles[i], blanco = ops.has(`${p}:${i}`), blancoT = p === 0 && ops.has(`t:${i}`);
+    const campo = l.criatura
+      ? htmlCriatura(l.criatura, p, i, blanco, s.activo === 0 && !ocupado)
+      : `<button class="hueco vacio ${blanco ? 'blanco' : ''}" data-a="campo" data-p="${p}" data-c="${i}" data-f="${p}:${i}" ${blanco ? '' : 'tabindex="-1"'} aria-label="Carril ${i + 1} ${p ? 'del rival' : 'tuyo'}, vacío">${blanco ? (p ? 'Atacar al rival' : 'Jugar acá') : ''}</button>`;
+    const trampa = l.trampa
+      ? `<button class="hueco trampa" data-a="trampa" data-p="${p}" data-c="${i}" data-f="t${p}:${i}">${p ? 'Trampa oculta' : CARTAS[l.trampa].nombre}</button>`
+      : `<button class="hueco vacio ${blancoT ? 'blanco' : ''}" data-a="trampa" data-p="${p}" data-c="${i}" data-f="t${p}:${i}" ${blancoT ? '' : 'tabindex="-1"'} aria-label="Lugar de trampa ${i + 1} ${p ? 'del rival' : 'tuyo'}, vacío">${blancoT ? 'Colocar acá' : ''}</button>`;
+    return `<div class="carril">${p ? trampa + campo : campo + trampa}</div>`;
+  }).join('');
+}
+function htmlBarra(s        , p      , blanco         )         {
+  const j = s.jugadores[p];
+  const pips = Array.from({ length: ENERGIA_MAX }, (_, i) => `<i class="${i < j.energia ? 'hay' : i < j.energiaMax ? 'gastada' : ''}"></i>`).join('');
+  return `<button class="vida ${blanco ? 'blanco' : ''}" data-a="jugador" data-p="${p}" data-f="${p}:-1" aria-label="Vida ${p ? 'del rival' : 'tuya'}: ${j.vida}"><b>${j.vida}</b><span>${p ? 'Rival' : 'Vos'}<br>${FACCION[j.faccion].nombre}</span></button>
+    <span class="energia" role="img" aria-label="Energía ${j.energia} de ${j.energiaMax}">${pips}</span>
+    <span class="datos">${p ? `<span>Mano ${j.mano.length}</span> <span>Mazo ${j.mazo.length}</span>` : `<span>Energía ${j.energia}</span> <span>Mazo ${j.mazo.length}</span>`}</span>
+    ${p ? '<button class="btn sec" data-a="menu" data-f="menu">Menú</button>' : ''}`;
+}
+function htmlNaipe(uid        , id        , s        )         {
+  const c = CARTAS[id], cara = c.costo > s.jugadores[0].energia;
+  const pie = c.tipo === 'criatura' ? `<span class="num atq">${c.ataque}</span><span class="num vid">${c.vida}</span>` : `<span class="tipo">${c.tipo === 'hechizo' ? 'Hechizo' : 'Trampa'}</span>`;
+  return `<button class="naipe ${cara ? 'cara' : ''} ${eleccion?.k === 'mano' && eleccion.uid === uid ? 'elegida' : ''}" data-a="mano" data-u="${uid}" data-f="m${uid}" aria-label="${c.nombre}, cuesta ${c.costo}. ${textoDe(c)}">${arte(id)}<span class="costo">${c.costo}</span><span class="nom">${c.nombre}</span><span class="pie">${pie}</span></button>`;
+}
+function textoInfo(s        , ops                     )         {
+  if (eleccion?.k === 'mano') {
+    const id = enMano(s, eleccion.uid)?.carta;
+    if (id) {
+      const c = CARTAS[id];
+      const falta = c.costo - s.jugadores[0].energia;
+      const pista = ocupado || s.activo !== 0 ? '' : falta > 0 ? ` Te falta ${falta} de energía.` : !ops.size ? ' Ahora no tiene objetivo.' : '';
+      return detalle(c) + pista;
+    }
+  }
+  if (eleccion?.k === 'campo') {
+    const c = s.jugadores[eleccion.p].carriles[eleccion.carril].criatura;
+    if (c) return detalle(CARTAS[c.carta]);
+  }
+  if (eleccion?.k === 'trampa') {
+    const t = s.jugadores[0].carriles[eleccion.carril].trampa;
+    if (t) return detalle(CARTAS[t]);
+  }
+  if (mensaje) return mensaje;
+  return s.activo === 0 ? 'Es tu turno. Tocá una carta para ver qué hace, o una criatura lista para atacar.' : 'Juega el rival.';
+}
+function pintar(s         = estado ) {
+  const foco = (document.activeElement                      )?.dataset?.f;
+  const ops = opciones();
+  $('barraRival').className = 'barra ' + s.jugadores[1].faccion; $('barraRival').innerHTML = htmlBarra(s, 1, ops.has('1:-1'));
+  $('rival').className = 'lado ' + s.jugadores[1].faccion; $('rival').innerHTML = htmlLado(s, 1, ops);
+  $('mio').className = 'lado ' + s.jugadores[0].faccion; $('mio').innerHTML = htmlLado(s, 0, ops);
+  $('barraMia').className = 'barra ' + s.jugadores[0].faccion; $('barraMia').innerHTML = htmlBarra(s, 0, false);
+  const x = $('mano').scrollLeft;
+  $('mano').className = s.jugadores[0].faccion; $('mano').innerHTML = s.jugadores[0].mano.map((c) => htmlNaipe(c.uid, c.carta, s)).join('');
+  $('mano').scrollLeft = x;
+  $('info').innerHTML = textoInfo(s, ops);
+  const b = ops.get('boton');
+  $('acc').innerHTML = (b ? `<button class="btn" data-a="boton" data-f="boton">${b.t === 'atacar' ? 'Atacar' : 'Jugar'}</button>` : '')
+    + `<button class="btn ${b ? 'sec' : ''}" data-a="fin" data-f="fin" ${ocupado || s.activo !== 0 ? 'disabled' : ''}>Terminar turno</button>`;
+  if (foco) document.querySelector             (`[data-f="${foco}"]`)?.focus({ preventScroll: true });
+}
+// --- Eventos y animación ---
+const quien = (p      ) => (p === 0 ? 'Vos' : 'El rival');
+function narrar(e        )         {
+  const c = e.carta ? CARTAS[e.carta].nombre : '', yo = e.p === 0;
+  switch (e.k) {
+    case 'turno': return yo ? 'Empieza tu turno.' : 'Empieza el turno del rival.';
+    case 'hechizo': return `${quien(e.p)} ${yo ? 'jugás' : 'juega'} ${c}.`;
+    case 'entra': return `${quien(e.p)} ${yo ? 'jugás' : 'juega'} ${c} en el carril ${e.carril  + 1}.`;
+    case 'coloca': return `${quien(e.p)} ${yo ? 'colocás' : 'coloca'} una trampa en el carril ${e.carril  + 1}.`;
+    case 'ataca': { const a = e.foto?.jugadores[e.p].carriles[e.carril ].criatura; return `${a ? CARTAS[a.carta].nombre : 'Una criatura'} ataca por el carril ${e.carril  + 1}.`; }
+    case 'trampa': return `Se activa la trampa ${c} ${yo ? 'tuya' : 'del rival'}.`;
+    case 'dano': return e.carril === -1 ? `${quien(e.p)} ${yo ? 'recibís' : 'recibe'} ${e.n} de daño.` : '';
+    case 'muere': return `${c} cae.`;
+    case 'rebota': return `${c} vuelve a la mano.`;
+    case 'evoluciona': return `¡Evoluciona a ${c}!`;
+    case 'cura': return `${quien(e.p)} ${yo ? 'recuperás' : 'recupera'} ${e.n} de vida.`;
+    case 'fatiga': return `${quien(e.p)} no ${yo ? 'tenés' : 'tiene'} más mazo.`;
+    case 'quema': return `Mano llena: ${c} se descarta.`;
+    default: return '';
+  }
+}
+const nodo = (p      , carril        ) => document.querySelector             (`[data-f="${p}:${carril}"]`);
+function mover(el                    , cuadros            , ms        ) {
+  if (el && !quieto) el.animate(cuadros, { duration: ms, easing: 'ease-out', fill: 'forwards' });
+}
+function flotar(el                    , texto        ) {
+  if (!el) return;
+  const r = el.getBoundingClientRect(), d = document.createElement('div');
+  d.className = 'flota'; d.textContent = texto;
+  d.style.left = `${r.left + r.width / 2}px`; d.style.top = `${r.top + r.height / 2}px`;
+  document.body.append(d);
+  mover(d, [{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0, transform: 'translate(-50%,-130%)' }], 900);
+  setTimeout(() => d.remove(), 900);
+}
+async function avisar(html        , ms        , corto = false) {
+  const a = $('aviso');
+  a.innerHTML = `<div class="${corto ? 'corto' : ''}">${html}</div>`; a.hidden = false;
+  mover(a.firstElementChild               , [{ transform: 'scale(.8)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 160);
+  await esperar(ms);
+  a.hidden = true;
+}
+const avisoCarta = (id        , titulo        , ms        ) => avisar(`${arte(id)}<h2>${titulo}</h2><p>${textoDe(CARTAS[id])}</p>`, ms);
+async function animar(eventos          , r        ) {
+  for (const e of eventos) {
+    if (r !== ronda) return;
+    const t = narrar(e);
+    if (t) { registro.push(t); mensaje = t; }
+    pintar(e.foto );
+    const el = e.carril === undefined ? null : nodo(e.p, e.carril), arriba = e.p === 0 ? -1 : 1;
+    switch (e.k) {
+      case 'turno': await avisar(`<h2>${e.p === 0 ? 'Tu turno' : 'Turno del rival'}</h2>`, 750, true); break;
+      case 'hechizo': e.p === 1 ? await avisoCarta(e.carta , CARTAS[e.carta ].nombre, 1500) : await esperar(150); break;
+      case 'trampa': await avisoCarta(e.carta , `¡${CARTAS[e.carta ].nombre}!`, 1700); break;
+      case 'entra': mover(el, [{ transform: `translateY(${-arriba * 50}px) scale(1.15)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 280); await esperar(e.p ? 650 : 320); break;
+      case 'coloca': await esperar(e.p ? 600 : 250); break;
+      case 'ataca': mover(el, [{ transform: 'none' }, { transform: `translateY(${arriba * 60}px) scale(1.06)`, zIndex: 5, offset: 0.55 }, { transform: 'none' }], 420); await esperar(260); break;
+      case 'dano': flotar(el, e.n ? `-${e.n}` : 'Coraza'); mover(el, [{ transform: 'none' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'none' }], 240); await esperar(380); break;
+      case 'muere': mover(el, [{ opacity: 1 }, { opacity: 0, transform: 'scale(.7) rotate(5deg)' }], 320); await esperar(330); break;
+      case 'rebota': mover(el, [{ opacity: 1 }, { opacity: 0, transform: `translateY(${-arriba * 90}px) scale(.8)` }], 380); await esperar(390); break;
+      case 'evoluciona': mover(el, [{ transform: 'scale(1)', filter: 'brightness(3)' }, { transform: 'scale(1.14)', filter: 'brightness(1.3)' }, { transform: 'none', filter: 'none' }], 650); await esperar(850); break;
+      case 'potencia': flotar(el, `+${e.n}`); await esperar(350); break;
+      case 'debilita': flotar(el, `-${e.n} ataque`); await esperar(450); break;
+      case 'duerme': flotar(el, 'Duerme'); await esperar(500); break;
+      case 'cura': flotar(nodo(e.p, -1), `+${e.n}`); await esperar(450); break;
+      case 'fatiga': case 'quema': await esperar(700); break;
+      case 'roba': await esperar(140); break;
+    }
+  }
+}
+async function hacer(a        ) {
+  if (!estado || ocupado) return;
+  const r = ronda;
+  ocupado = true; eleccion = null; mensaje = '';
+  await resolver(a, r);
+  while (r === ronda && estado.ganador === null && estado.activo === 1) {
+    await esperar(350);
+    if (r !== ronda) return;
+    await resolver(pensar(estado, nivel), r);
+  }
+  if (r !== ronda) return;
+  ocupado = false; mensaje = '';
+  if (estado.ganador !== null) terminar(); else pintar();
+}
+async function resolver(a        , r        ) {
+  const res = aplicar(estado , a, true);
+  estado = res.estado; // se guarda ya resuelto, aunque se cierre la página en plena animación
+  if (estado.ganador !== null) estado.ganador === 0 ? marca.ganadas++ : marca.perdidas++;
+  guardar();
+  await animar(res.eventos, r);
+}
+// --- Pantallas ---
+function portada() {
+  ronda++; ocupado = false; eleccion = null;
+  $('juego').hidden = true; $('fin').hidden = true; $('aviso').hidden = true; $('portada').hidden = false;
+  const sigue = estado && estado.ganador === null;
+  const mitad = (f         ) => `<div class="mitad ${f}">${figura(FACCION[f].cara)}<div><h2>${FACCION[f].nombre}</h2><p>${FACCION[f].lema}</p><button class="btn" id="con-${f}" data-a="empezar" data-faccion="${f}">Jugar con ${FACCION[f].nombre}</button></div></div>`;
+  $('portada').innerHTML = `<div class="mitades">${mitad('brasa')}${mitad('marea')}</div><h1>Brasa y Marea</h1>
+    <div class="pie"><div class="nivel" role="radiogroup" aria-label="Dificultad del rival"><span>Rival</span>${(['facil', 'normal']           ).map((n) => `<label><input type="radio" name="nivel" id="nivel-${n}" value="${n}" ${n === nivel ? 'checked' : ''}>${n === 'facil' ? 'Fácil' : 'Normal'}</label>`).join('')}</div>
+    ${sigue ? '<button class="btn" data-a="seguir">Seguir la partida</button>' : ''}<button class="btn sec" data-a="menu">Cómo se juega</button>
+    ${marca.ganadas + marca.perdidas ? `<span>Ganadas ${marca.ganadas}, perdidas ${marca.perdidas}</span>` : ''}</div>`;
+}
+function empezar(f         ) {
+  estado = nuevaPartida((Math.random() * 2 ** 31) | 0, [f, f === 'brasa' ? 'marea' : 'brasa']);
+  registro = [];
+  guardar(); seguir();
+}
+async function seguir() {
+  const r = ++ronda;
+  $('portada').hidden = true; $('fin').hidden = true; $('juego').hidden = false;
+  eleccion = null; mensaje = ''; ocupado = true;
+  pintar();
+  await avisar(`<h2>${estado .activo === 0 ? (estado .turno === 1 ? 'Empezás vos' : 'Tu turno') : estado .turno === 1 ? 'Empieza el rival' : 'Turno del rival'}</h2>`, 1000, true);
+  if (r !== ronda) return;
+  ocupado = false;
+  if (estado .activo === 1) hacer(pensar(estado , nivel)); else pintar();
+}
+function terminar() {
+  const gano = estado .ganador === 0, j = estado .jugadores, f = j[estado .ganador ].faccion;
+  pintar();
+  $('fin').className = f; $('fin').hidden = false;
+  $('fin').innerHTML = `${figura(FACCION[f].cara)}<h2>${gano ? 'Ganaste' : 'Ganó el rival'}</h2><p>${FACCION[f].nombre} se impone en ${Math.ceil(estado .turno / 2)} rondas, con ${j[estado .ganador ].vida} de vida.</p>
+    <div><button class="btn" id="revancha" data-a="empezar" data-faccion="${j[0].faccion}">Revancha</button><button class="btn sec" data-a="portada">Cambiar de mazo</button></div>`;
+  $('revancha').focus();
+}
+function abrirMenu() {
+  $('registro').innerHTML = registro.slice(-60).map((t) => `<li>${t}</li>`).join('');
+  $('secRegistro').hidden = $('nueva').hidden = !$('portada').hidden;
+  $('cartas').innerHTML = (['brasa', 'marea']             ).map((f) => `<p><b>${FACCION[f].nombre}</b>, 2 copias de cada una</p><div class="galeria">${[...new Set(MAZOS[f])].map((id) => { const c = CARTAS[id]; return `<article>${arte(id)}<span class="costo">${c.costo}</span><p>${detalle(c)}</p></article>`; }).join('')}</div>`).join('');
+  ($('menu')                     ).showModal();
+  $('menu').scrollTop = 0;
+}
+document.addEventListener('click', (ev) => {
+  const b = (ev.target               ).closest             ('[data-a]');
+  if (!b) { if (eleccion && !$('juego').hidden) { eleccion = null; pintar(); } return; }
+  const { a, p, c, u, faccion } = b.dataset;
+  const menu = $('menu')                     ;
+  if (a === 'empezar') return empezar(faccion           );
+  if (a === 'seguir') return void seguir();
+  if (a === 'menu') return abrirMenu();
+  if (a === 'cerrar') return menu.close();
+  if (a === 'portada') { menu.close(); return portada(); }
+  if (!estado) return;
+  const ops = opciones();
+  if (a === 'fin') return void hacer({ t: 'fin' });
+  if (a === 'boton' && ops.has('boton')) return void hacer(ops.get('boton') );
+  const toque = a === 'jugador' ? `${p}:-1` : `${p}:${c}`;
+  const directa = (a === 'campo' || a === 'jugador' || a === 'trampa') && (ops.get(toque) ?? (p === '0' ? ops.get(`t:${c}`) : undefined));
+  if (directa) return void hacer(directa);
+  const nueva           = a === 'mano' ? { k: 'mano', uid: +u  }
+    : a === 'campo' && estado.jugadores[+p ].carriles[+c ].criatura ? { k: 'campo', p: +p         , carril: +c  }
+    : a === 'trampa' && p === '0' && estado.jugadores[0].carriles[+c ].trampa ? { k: 'trampa', carril: +c  } : null;
+  eleccion = JSON.stringify(nueva) === JSON.stringify(eleccion) ? null : nueva;
+  if (!ocupado) pintar();
+  else if (nueva) $('info').innerHTML = textoInfo(estado, ops);
+});
+document.addEventListener('change', (ev) => {
+  const t = ev.target                    ;
+  if (t.name === 'nivel') { nivel = t.value         ; guardar(); }
+});
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && eleccion && !ocupado) { eleccion = null; pintar(); } });
+// --- Arranque ---
+const hot = (window       ).claude?.hot;
+hot?.snapshot?.(() => ({ ...datos(), jugando: !$('juego').hidden }));
+const arrancar = (d     ) => {
+  try { cargar(JSON.parse(localStorage.getItem(CLAVE) ?? 'null')); } catch { /* guardado ilegible: se empieza de cero */ }
+  if (d?.jugando) { cargar(d); if (estado && estado.ganador === null) return void seguir(); }
+  portada();
+};
+if (hot?.ready) hot.ready(arrancar); else arrancar(hot?.data);
+}</script>
+</body>
+</html>
